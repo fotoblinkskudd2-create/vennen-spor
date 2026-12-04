@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Idea to Ticket</title>
+<style>
+:root{--bg:#090d12;--panel:#101720;--panel2:#151e29;--line:#263241;--txt:#edf3f7;--mut:#93a5b3;--acc:#7dd3fc;--good:#86efac}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:30px clamp(18px,5vw,56px);border-bottom:1px solid var(--line)}h1{margin:0;font-size:clamp(32px,5vw,52px);letter-spacing:-.05em}.muted{color:var(--mut)}
+main{display:grid;grid-template-columns:minmax(300px,1fr) minmax(340px,1.2fr);gap:18px;padding:22px clamp(18px,5vw,56px) 42px;max-width:1400px;margin:auto}
+section{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}.examples{display:grid;gap:10px;margin-bottom:14px}.example{text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--panel2);color:var(--txt);padding:12px;cursor:pointer}.example:hover{border-color:var(--acc)}
+textarea{width:100%;min-height:250px;border:1px solid var(--line);border-radius:14px;background:#0c1219;color:var(--txt);padding:14px;font:inherit;resize:vertical}textarea:focus{outline:2px solid #7dd3fc55;border-color:var(--acc)}
+button{font:inherit}.primary,.copy{border:1px solid var(--line);border-radius:999px;padding:10px 14px;background:var(--panel2);color:var(--txt);cursor:pointer}.primary{background:var(--acc);border-color:var(--acc);color:#061018;font-weight:700}.copy:hover{border-color:var(--acc);color:var(--acc)}
+.actions{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}.outhead{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px}h2{margin:0;font-size:15px;text-transform:uppercase;letter-spacing:.09em;color:var(--mut)}
+pre{white-space:pre-wrap;margin:0;background:#0c1219;border:1px solid var(--line);border-radius:14px;padding:16px;min-height:330px;color:#dbe7ef;font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
+@media(max-width:850px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>Idea to Ticket</h1><p class="muted">Lim inn en røff produktidé. Få en ferdig Devin-ticket tilbake.</p></header>
+<main>
+<section>
+  <h2>Idé</h2>
+  <div class="examples">
+    <button class="example" data-example="0">Lånevenn: app som viser hvem som har lånt verktøyet ditt</button>
+    <button class="example" data-example="1">Stillekaptein: nettside som lager rolige møteagendaer fra kaotiske notater</button>
+    <button class="example" data-example="2">Søppelvakt: lite verktøy som minner om hvilken dunk som skal ut i Bergen</button>
+  </div>
+  <textarea id="idea" placeholder="Beskriv ideen med mål, bruker, innhold og ønsket resultat …"></textarea>
+  <div class="actions"><button class="primary" id="make">Lag Devin-ticket</button><span class="muted">Eksemplene over er allerede fylt inn og kan brukes direkte.</span></div>
+</section>
+<section>
+  <div class="outhead"><h2>Devin-ticket</h2><button class="copy" id="copy">Kopier ticket</button></div>
+  <pre id="ticket">Ingen ticket laget ennå.</pre>
+</section>
+</main>
+<script>
+const examples=[
+'Lånevenn: app som viser hvem som har lånt verktøyet ditt. Brukeren skal kunne legge inn gjenstand, person, dato og påminnelse. Mørk enkel side, lokal lagring, ingen innlogging.',
+'Stillekaptein: nettside som lager rolige møteagendaer fra kaotiske notater. Brukeren limer inn notater og får tre punkter, tidsestimat og neste handling. Én HTML-fil, ingen rammer.',
+'Søppelvakt: lite verktøy som minner om hvilken dunk som skal ut i Bergen. Brukeren velger ukedag og type avfall, siden viser neste tømming og kopibar kalenderlinje. Dark UI.'
+];
+const idea=document.getElementById('idea'),ticket=document.getElementById('ticket');
+function titleFrom(text){const first=(text.split(/[.!?]\s|\n/)[0]||'Produktidé').trim();return first.length>90?first.slice(0,87)+'…':first}
+function nouns(text){const words=text.toLowerCase().match(/[a-zæøå]{5,}/g)||[];return [...new Set(words)].slice(0,5)}
+function makeTicket(){
+ const raw=idea.value.trim();if(!raw)return;
+ const title=titleFrom(raw),keys=nouns(raw).join(', ');
+ ticket.textContent=`Implementer: ${title}\n\nProduktidé (originalinput):\n${raw}\n\nKrav:\n- Bygg en brukbar minimal prototype av ideen over.\n- Prioritér kjerneflyten først: input, tydelig resultat og enkel kopiering eller lagring der det passer.\n- Bruk norsk bokmål i all brukervendt tekst.\n- Mørk, ryddig og minimal UI.\n- Dekk minst tre realistiske brukstilfeller eller eksempler i grensesnittet.\n\nTekniske begrensninger:\n- Ingen rammeverk med mindre repoet allerede bruker dem.\n- Foretrekk én enkel HTML-fil når løsningen kan være statisk.\n- Ingen sky, innlogging eller eksterne API-er med mindre ideen krever det.\n- Ren vanilla HTML/CSS/JavaScript eller Python standardbibliotek der det er naturlig.\n\nTestkrav:\n- Test hovedflyten ende til ende lokalt.\n- Legg inn minst én automatisk test eller et dokumentert manuelt testløp.\n- Verifisér at kopiering/lagring virker hvis funksjonen finnes.\n- Legg ved screenshot eller kort testnotat i PR-en.\n\nÅpne PR når implementasjonen og testen er klar.\n\nKontekstnøkler: ${keys||'prototype, enkelhet, lokal testing'}`;
+}
+document.getElementById('make').onclick=makeTicket;
+document.querySelectorAll('.example').forEach(b=>b.onclick=()=>{idea.value=examples[b.dataset.example];makeTicket()});
+document.getElementById('copy').onclick=async event=>{await navigator.clipboard.writeText(ticket.textContent);event.target.textContent='Kopiert';setTimeout(()=>event.target.textContent='Kopier ticket',1200)};
+idea.value=examples[0];makeTicket();
+</script>
+</body>
+</html>
